@@ -4,7 +4,7 @@
 import pytest
 from real_accelerator import (
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 # Padded vocab (151936 rows, 151669 tokens): new tokens fit without a resize, so PEFT saves no embedding by itself.
@@ -14,8 +14,8 @@ NEW_TOKENS = ["<|tok_a|>", "<|tok_b|>", "<|tok_c|>"]
 
 def test_fastmodel_keeps_added_token_rows_across_reload(tmp_path):
     torch = pytest.importorskip("torch")
-    if not has_real_cuda_or_xpu():
-        pytest.skip("needs CUDA or XPU")
+    if not has_real_unsloth_accelerator():
+        pytest.skip("needs a supported accelerator")
     from unsloth import FastModel, add_new_tokens
 
     model, tokenizer = FastModel.from_pretrained(TINY, max_seq_length = 128, load_in_4bit = False)
@@ -49,8 +49,8 @@ def test_fastmodel_keeps_added_token_rows_across_reload(tmp_path):
 
 def test_fastmodel_leaves_trainable_token_indices_alone():
     pytest.importorskip("torch")
-    if not has_real_cuda_or_xpu():
-        pytest.skip("needs CUDA or XPU")
+    if not has_real_unsloth_accelerator():
+        pytest.skip("needs a supported accelerator")
     from unsloth import FastModel, add_new_tokens
 
     model, tokenizer = FastModel.from_pretrained(TINY, max_seq_length = 128, load_in_4bit = False)

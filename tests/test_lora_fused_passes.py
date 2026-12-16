@@ -16,7 +16,7 @@ import unsloth  # noqa: F401
 
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 from unsloth.kernels import fast_lora
 from unsloth.kernels import utils as kernel_utils
@@ -24,7 +24,7 @@ from unsloth.kernels import utils as kernel_utils
 H, I = 64, 96
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 DEVICE = accelerator_device_type()
-DEVICES = ["cpu"] + ([DEVICE] if has_real_cuda_or_xpu() else [])
+DEVICES = ["cpu"] + ([DEVICE] if has_real_unsloth_accelerator() else [])
 
 
 class _Block(torch.nn.Module):
@@ -327,7 +327,9 @@ def test_fp32_base_under_autocast_keeps_the_base_then_lora_order(device, monkeyp
     assert g_on.keys() == g_off.keys() and all(torch.equal(g_on[k], g_off[k]) for k in g_on)
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs bitsandbytes 4-bit on a real GPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "needs bitsandbytes 4-bit on a real GPU"
+)
 def test_fp16_nf4_state_under_bf16_autocast_keeps_the_base_then_lora_order(monkeypatch):
     # fast_dequantize returns the state's fp16, so the in-place base accumulate would mix dtypes.
     bnb = pytest.importorskip("bitsandbytes")

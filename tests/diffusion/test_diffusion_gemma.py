@@ -5,7 +5,7 @@ import os
 import types
 
 import pytest
-from real_accelerator import has_real_cuda, has_real_cuda_or_xpu
+from real_accelerator import has_real_cuda, has_real_unsloth_accelerator
 
 torch = pytest.importorskip("torch")
 transformers = pytest.importorskip("transformers")
@@ -361,7 +361,9 @@ def test_diffusion_load_restores_progress_bars():
     assert not are_progress_bars_disabled()
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "bitsandbytes needs a CUDA or XPU GPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "bitsandbytes needs a supported accelerator"
+)
 def test_caller_quantization_config_is_kept():
     from transformers import BitsAndBytesConfig
 

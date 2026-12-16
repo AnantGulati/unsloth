@@ -23,7 +23,7 @@ from llama_patch_isolation import restore_llama_patches  # noqa: F401
 from real_accelerator import (
     accelerator_device_type,
     has_real_cuda,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 from torch import nn
@@ -184,7 +184,7 @@ def test_torch_fp16_decode_rounds_once_for_every_finite_scale(device):
     assert torch.equal(got.view(torch.int16), want.view(torch.int16))
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_zoo_kernel_and_torch_path_agree():
     packed, scale = _random_packed(256, 512, low = 1, high = 254)
     packed, scale = packed.to(DEVICE), scale.to(DEVICE)
@@ -231,7 +231,7 @@ def test_forward_and_input_gradient_are_exact_and_save_only_packed_bytes(device,
     assert module.weight_packed.grad is None and not module.weight_packed.requires_grad
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_autocast_runs_the_matmul_in_the_autocast_dtype():
     amp = _cuda_amp_dtype()
     packed, scale = _random_packed(64, 64)
@@ -567,7 +567,7 @@ def test_dtype_casts_keep_the_packed_bytes_and_set_the_decode_dtype():
     assert torch.equal(module.weight.float(), module.dequantize_weight(torch.bfloat16).float())
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_device_move_carries_bytes_and_scales():
     module = _filled(32, 64).to(DEVICE)
     assert module.weight_packed.device.type == DEVICE and module.weight_scale.device.type == DEVICE
@@ -643,7 +643,7 @@ def _mlp_lora_pair(
     return models
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 @pytest.mark.parametrize(
     "rows",
     [
@@ -687,7 +687,7 @@ def test_fused_lora_mlp_on_a_packed_base_matches_the_dense_base(rows):
         assert all(rel(a, b) < 3e-2 for a, b in zip(la, lb))
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 @pytest.mark.parametrize("rows", [1, 3, 64, 65, 300])
 @pytest.mark.parametrize("bias", [False, True])
 def test_packed_linear_forward_backward_close_to_the_dense_decode_on_cuda(rows, bias):
@@ -922,11 +922,11 @@ needs_gpu_loader_any = [
     _needs_ct_and_transformers_5,
 ]
 needs_accelerator_loader_any = [
-    pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device"),
+    pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator"),
     _needs_ct_and_transformers_5,
 ]
 needs_gpu_loader = [
-    pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device"),
+    pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator"),
     pytest.mark.skipif(
         not (HAS_CT and HAS_CONVERTERS),
         reason = "needs compressed-tensors and the transformers 5 loader",

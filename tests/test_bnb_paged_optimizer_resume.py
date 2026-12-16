@@ -25,14 +25,15 @@ import textwrap
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 pytest.importorskip("bitsandbytes")
 torch = pytest.importorskip("torch")
-if not has_real_cuda_or_xpu():
+if not has_real_unsloth_accelerator():
     pytest.skip(
-        reason = "paged bitsandbytes optimizers need a CUDA or XPU device", allow_module_level = True
+        reason = "paged bitsandbytes optimizers need a supported accelerator",
+        allow_module_level = True,
     )
 
 DEVICE = accelerator_device_type()

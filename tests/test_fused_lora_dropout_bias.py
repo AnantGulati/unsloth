@@ -19,7 +19,7 @@ from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
     has_real_cuda,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 from unsloth.kernels import fast_lora
 
@@ -27,7 +27,7 @@ H, I = 64, 96
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
 DEVICE = accelerator_device_type()
-DEVICES = ["cpu"] + ([DEVICE] if has_real_cuda_or_xpu() else [])
+DEVICES = ["cpu"] + ([DEVICE] if has_real_unsloth_accelerator() else [])
 
 
 class _Block(torch.nn.Module):

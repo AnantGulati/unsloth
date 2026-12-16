@@ -7,7 +7,7 @@ import os
 import pytest
 from real_accelerator import (
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 
@@ -22,8 +22,8 @@ def _shared_setup_1():
 
 
 pytestmark = pytest.mark.skipif(
-    not has_real_cuda_or_xpu(),
-    reason = "embedding target redirect integration test needs a CUDA or XPU GPU",
+    not has_real_unsloth_accelerator(),
+    reason = "embedding target redirect integration test needs a supported accelerator",
 )
 
 

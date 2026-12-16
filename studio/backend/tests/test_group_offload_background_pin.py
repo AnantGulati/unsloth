@@ -11,10 +11,12 @@ pytest.importorskip("diffusers")
 from real_accelerator import (  # noqa: E402
     accelerator_device_type,
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )
 
-pytestmark = pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+pytestmark = pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "needs a supported accelerator"
+)
 DEVICE = accelerator_device_type()
 
 

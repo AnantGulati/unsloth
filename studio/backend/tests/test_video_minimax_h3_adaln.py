@@ -13,7 +13,11 @@ from core.inference.video_minimax_h3_adaln import (
     apply_h3_adaln_curve,
     is_curve_checkpoint,
 )
-from real_accelerator import accelerator_device_type, accelerator_module, has_real_cuda_or_xpu
+from real_accelerator import (
+    accelerator_device_type,
+    accelerator_module,
+    has_real_unsloth_accelerator,
+)
 
 HIDDEN = 4
 CURVE_DIM = 3
@@ -318,7 +322,7 @@ def test_modulation_values_match_the_single_view_form_bit_for_bit():
 
 
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu(),
+    not has_real_unsloth_accelerator(),
     reason = "the mis-indexing is in Inductor's CUDA lowering (also checked on XPU)",
 )
 def test_compiled_modulation_with_unbacked_rows_matches_eager_on_cuda():

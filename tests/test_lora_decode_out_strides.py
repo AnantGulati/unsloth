@@ -7,12 +7,12 @@ import pytest
 import torch
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
-if not has_real_cuda_or_xpu():
+if not has_real_unsloth_accelerator():
     pytest.skip(
-        reason = "real bnb 4-bit / CUDA or XPU decode path: needs a CUDA or XPU GPU",
+        reason = "real bnb 4-bit / CUDA or XPU decode path: needs a supported accelerator",
         allow_module_level = True,
     )
 DEVICE = accelerator_device_type()

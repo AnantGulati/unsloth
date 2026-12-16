@@ -13,7 +13,7 @@ pytest.importorskip("diffusers")
 import torch.nn as nn  # noqa: E402
 
 from core.inference import diffusion_eager_patches as ep  # noqa: E402
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu  # noqa: E402
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator  # noqa: E402
 from diffusers.models.normalization import (  # noqa: E402
     AdaLayerNormContinuous,
     AdaLayerNormZero,
@@ -160,7 +160,8 @@ def test_signature_guard_skips_changed_class(monkeypatch):
 
 
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu(), reason = "compile graph-break check needs CUDA or XPU"
+    not has_real_unsloth_accelerator(),
+    reason = "compile graph-break check needs a supported accelerator",
 )
 def test_no_graph_break_under_fullgraph():
     ep.install_compile_safe_patches()

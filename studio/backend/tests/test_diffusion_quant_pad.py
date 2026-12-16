@@ -24,7 +24,7 @@ from core.inference.diffusion_quant_pad import (  # noqa: E402
     wrap_small_m_linears,
     wrap_zero_row_linears,
 )
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu  # noqa: E402
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator  # noqa: E402
 
 
 class _RecordingLinear(nn.Linear):
@@ -346,7 +346,10 @@ def test_the_guard_list_is_read_with_the_same_substring_rule():
     assert model.image_embedder(torch.zeros(1, 0, 8)).shape == (1, 0, 6)
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "int8 dynamic quant needs CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "int8 dynamic quant needs a supported accelerator",
+)
 def test_int8_padding_is_bitwise_exact_on_a_real_quantized_linear():
     """Closes the loop the fakes leave open: a genuinely torchao-quantized Linear, at the row
     counts H3's seven eval prompts produce (M = 10..19, straddling ``_int_mm``'s floor of 16)."""

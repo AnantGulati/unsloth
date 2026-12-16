@@ -26,7 +26,7 @@ from core.training.diffusion_train_common import (
     write_resume_checkpoint,
 )
 from routes.training import router as training_router
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 
 def _identity(**overrides) -> dc.CheckpointIdentity:
@@ -525,7 +525,10 @@ def test_torch_rng_state_is_restored(run_dir):
     assert torch.equal(torch.randn(8), expected)
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "bitsandbytes AdamW8bit needs CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "bitsandbytes AdamW8bit needs a supported accelerator",
+)
 def test_bitsandbytes_adamw8bit_state_round_trips(run_dir):
     # Default optimizer is bnb AdamW8bit: its quantized uint8 moments must round-trip exactly.
     bnb = pytest.importorskip("bitsandbytes")

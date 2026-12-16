@@ -4,7 +4,7 @@
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 
@@ -14,7 +14,9 @@ DEVICE = accelerator_device_type()
 
 
 # A batch whose labels are all -100 (truncation cut every response away) used to return 0 / 0 = NaN.
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 @pytest.mark.parametrize("n_items", [None, 0, "tensor"])
 def test_fast_cross_entropy_all_masked_labels(n_items):
     from unsloth.kernels.cross_entropy_loss import fast_cross_entropy_loss
@@ -29,7 +31,9 @@ def test_fast_cross_entropy_all_masked_labels(n_items):
     assert torch.isfinite(logits.grad).all() and not logits.grad.any()
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 def test_fast_cross_entropy_partly_masked_keeps_the_mean():
     from unsloth.kernels.cross_entropy_loss import fast_cross_entropy_loss
 

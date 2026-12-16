@@ -28,7 +28,7 @@ sys.path.insert(0, str(REPO_ROOT / "tests" / "_shared"))
 from real_accelerator import (  # noqa: E402
     accelerator_device_type,
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )
 
 from core.inference import diffusion_native_cache as NC  # noqa: E402
@@ -262,7 +262,7 @@ def test_an_onload_right_after_the_sync_does_not_reach_the_written_bytes(
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU GPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_cuda_storage_is_reclaimed_while_the_write_is_in_flight(monkeypatch, base_dir):
     acc = accelerator_module()
     baseline = acc.memory_allocated()

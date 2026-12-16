@@ -17,7 +17,7 @@ import unsloth  # noqa: F401
 from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )
 from unsloth.models import llama as llama_module
 
@@ -204,12 +204,12 @@ def _plain_model_dtype() -> "torch.dtype":
         return torch.float16
 
 
-# has_real_cuda_or_xpu(), not torch.cuda.is_available(): the zoo CUDA spoof patches the latter True
+# has_real_unsloth_accelerator(), not torch.cuda.is_available(): the zoo CUDA spoof patches it.
 # process-wide. Enforced by tests/python/test_accelerator_skip_guards.py.
 @pytest.mark.gpu
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu(),
-    reason = "loads a real checkpoint through FastLanguageModel; needs a CUDA or XPU accelerator",
+    not has_real_unsloth_accelerator(),
+    reason = "loads a real checkpoint through FastLanguageModel; needs a supported accelerator",
 )
 def test_apply_qkv_fallback_end_to_end():
     """unsloth#1713 as reported: load with unsloth, then build a plain transformers model of

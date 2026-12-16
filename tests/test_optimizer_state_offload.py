@@ -28,7 +28,7 @@ from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
     has_real_cuda,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -178,7 +178,7 @@ def test_offload_matches_on_device_steps_and_resumes(name, chunk_bytes):
     assert _state_devices(resumed_opt) == {"cpu"}
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_chunked_step_bounds_device_state_and_keeps_grads():
     module = _module()
     params = [torch.nn.Parameter(torch.randn(1 << 20, device = DEVICE)) for _ in range(4)]
@@ -265,7 +265,7 @@ def test_nested_state_tensors_are_sized():
     assert len(offloader._chunks([param, other])) == 2
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_nested_state_object_round_trip():
     module = _module()
     param = torch.nn.Parameter(torch.randn(64, device = DEVICE))
@@ -286,7 +286,7 @@ def test_nested_state_object_round_trip():
     assert projector.ortho_matrix.device.type == "cpu"
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_layerwise_optimizer_dict_is_offloaded():
     module = _module()
     LayerWiseDummyOptimizer = pytest.importorskip(
@@ -376,7 +376,7 @@ def test_list_state_tensors_are_sized():
     assert len(module._StateOffloader(optimizer, chunk_bytes = 100)._chunks(params)) == 2
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_lbfgs_history_is_offloaded():
     module = _module()
     torch.manual_seed(0)
@@ -458,7 +458,7 @@ def _big_params(n = 4, numel = 1 << 20):
     return [torch.nn.Parameter(torch.randn(numel, device = DEVICE)) for _ in range(n)]
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 @pytest.mark.parametrize("fused", [False, True])
 def test_load_state_dict_keeps_state_on_host(fused):
     module = _module()
@@ -690,7 +690,7 @@ def test_weight_quant_q_galore_restores_state_a_later_pre_hook_activates(monkeyp
     assert restored == [[active, idle]]
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_q_galore_weight_quant_inactive_state_stays_on_host(monkeypatch):
     module = _module()
     q_galore = _q_galore(monkeypatch)
@@ -820,7 +820,7 @@ def test_q_galore_weight_quant_later_pre_hook_gradient(monkeypatch):
     assert _state_devices(optimizer) == {"cpu"}
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_load_state_dict_tracks_dtensor_state_on_host():
     import copy
 

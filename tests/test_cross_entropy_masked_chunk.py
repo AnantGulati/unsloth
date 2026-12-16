@@ -6,11 +6,11 @@
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 
-if not has_real_cuda_or_xpu():
+if not has_real_unsloth_accelerator():
     pytest.skip("needs a CUDA, ROCm or XPU device", allow_module_level = True)
 
 from unsloth.kernels import cross_entropy_loss as ce_mod

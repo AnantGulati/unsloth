@@ -7,9 +7,15 @@
 import pytest
 import torch
 
-from real_accelerator import accelerator_device_type, accelerator_module, has_real_cuda_or_xpu
+from real_accelerator import (
+    accelerator_device_type,
+    accelerator_module,
+    has_real_unsloth_accelerator,
+)
 
-pytestmark = pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU GPU")
+pytestmark = pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "needs a supported accelerator"
+)
 triton = pytest.importorskip("triton")
 
 import unsloth  # noqa: F401  (patches first)

@@ -5,7 +5,11 @@ import unsloth  # noqa: F401
 import transformers
 
 from unsloth.models import _utils
-from real_accelerator import accelerator_device_type, accelerator_module, has_real_cuda_or_xpu
+from real_accelerator import (
+    accelerator_device_type,
+    accelerator_module,
+    has_real_unsloth_accelerator,
+)
 
 DEVICE = accelerator_device_type()
 
@@ -67,8 +71,8 @@ def test_flash_entries_of_a_mapping_fall_back(monkeypatch):
     assert impl == {"": "sdpa", "vision_config": "eager"}
 
 
-# has_real_cuda_or_xpu(): the zoo CUDA spoof patches torch.cuda.is_available() True process-wide.
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+# has_real_unsloth_accelerator(): the zoo CUDA spoof patches torch.cuda.is_available() True.
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_mllama_image_forward_runs_on_the_resolved_implementation(monkeypatch):
     monkeypatch.setattr(_utils, "HAS_FLASH_ATTENTION", True)
     model_class, config = _tiny_mllama()

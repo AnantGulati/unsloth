@@ -4,7 +4,7 @@
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 
@@ -13,7 +13,9 @@ pytestmark = pytest.mark.gpu
 DEVICE = accelerator_device_type()
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 @pytest.mark.parametrize("gemma", [False, True])
 @pytest.mark.parametrize("layout", ["contiguous", "columns", "rows", "expanded"])
 @pytest.mark.parametrize("dtype", [torch.float32, torch.float16, torch.bfloat16])
@@ -50,7 +52,9 @@ def test_rmsnorm_backward_gradient_layout(gemma, layout, dtype):
     torch.testing.assert_close(actual_inputs.grad, reference_inputs.grad, rtol = 2e-2, atol = 1e-2)
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 @pytest.mark.parametrize("gemma", [False, True])
 @pytest.mark.parametrize("dtype", [torch.float32, torch.float16, torch.bfloat16])
 def test_rmsnorm_forward_column_strided_input(gemma, dtype):
@@ -80,7 +84,9 @@ def test_rmsnorm_forward_column_strided_input(gemma, dtype):
     torch.testing.assert_close(source.grad, reference_source.grad, rtol = 2e-2, atol = 1e-2)
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 @pytest.mark.parametrize("gemma", [False, True])
 @pytest.mark.parametrize("layout", ["contiguous", "columns", "expanded"])
 @pytest.mark.parametrize("dtype", [torch.float32, torch.float16, torch.bfloat16])

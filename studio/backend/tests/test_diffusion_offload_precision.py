@@ -24,7 +24,7 @@ from core.inference.diffusion_memory import (
     torchao_offload_plan,
     torchao_survives_plan,
 )
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 T017, T018, T016 = (0, 17), (0, 18), (0, 16)
 
@@ -578,8 +578,8 @@ def test_older_torchao_streamed_seeds(planner, monkeypatch, version, expected):
 
 def _gpu_stack():
     torch = pytest.importorskip("torch")
-    if not has_real_cuda_or_xpu():
-        pytest.skip("needs CUDA or XPU")
+    if not has_real_unsloth_accelerator():
+        pytest.skip("needs a supported accelerator")
     pytest.importorskip("torchao")
     hooks = pytest.importorskip("diffusers.hooks")
     return torch, hooks

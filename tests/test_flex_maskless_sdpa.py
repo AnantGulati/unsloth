@@ -7,10 +7,10 @@ import types
 import pytest
 import torch
 
-from real_accelerator import accelerator_device_type, has_real_cuda, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_cuda, has_real_unsloth_accelerator
 
-if not has_real_cuda_or_xpu():
-    pytest.skip("needs a CUDA or XPU device", allow_module_level = True)
+if not has_real_unsloth_accelerator():
+    pytest.skip("needs a supported accelerator", allow_module_level = True)
 
 import unsloth  # noqa: F401
 import unsloth.models._utils as U

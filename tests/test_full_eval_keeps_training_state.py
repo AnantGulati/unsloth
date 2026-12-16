@@ -16,7 +16,7 @@ from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
     has_real_cuda,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )
 
 
@@ -61,7 +61,7 @@ def _cuda_kernels_run(count):
 
 def _gpu_kernels_run(count):
     """Torch can launch a kernel on the CUDA or XPU card (not just see it)."""
-    if not has_real_cuda_or_xpu() or accelerator_module().device_count() < count:
+    if not has_real_unsloth_accelerator() or accelerator_module().device_count() < count:
         return False
     device = accelerator_device_type()
     try:

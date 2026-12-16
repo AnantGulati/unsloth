@@ -13,7 +13,11 @@ import torch
 
 from core.inference import diffusion_cfg_batch as cb
 from core.inference import diffusion_multigpu as mg
-from real_accelerator import accelerator_device_type, accelerator_module, has_real_cuda_or_xpu
+from real_accelerator import (
+    accelerator_device_type,
+    accelerator_module,
+    has_real_unsloth_accelerator,
+)
 
 
 def _cases():
@@ -66,7 +70,7 @@ def test_matches_verdicts_unchanged():
     assert not cb._matches(snap, ((x,), {"timestep": t}))
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_one_host_read_per_step_on_cuda(monkeypatch):
     dev = torch.device(accelerator_device_type())
     tensors = [torch.randn(4, 64, device = dev) for _ in range(6)]

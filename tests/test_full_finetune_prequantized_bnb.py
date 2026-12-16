@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pytest
 import torch
 from real_accelerator import (
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 from unsloth.models.loader_utils import _dequantize_bitsandbytes_for_full_finetuning
@@ -75,8 +75,8 @@ def test_other_quant_methods_and_on_the_fly_configs_are_left_alone():
 
 
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu() or importlib.util.find_spec("bitsandbytes") is None,
-    reason = "needs CUDA or XPU and bitsandbytes",
+    not has_real_unsloth_accelerator() or importlib.util.find_spec("bitsandbytes") is None,
+    reason = "needs a supported accelerator and bitsandbytes",
 )
 def test_full_finetune_a_local_bnb_4bit_folder(tmp_path):
     script = textwrap.dedent(

@@ -4,14 +4,16 @@
 import pytest
 import torch
 import torch.nn.functional as F
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 pytestmark = pytest.mark.gpu
 
 DEVICE = accelerator_device_type()
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 @pytest.mark.parametrize("kernel", ["qkv", "swiglu", "geglu", "geglu_approx"])
 @pytest.mark.parametrize("layout", ["contiguous", "transposed", "columns"])
 @pytest.mark.parametrize("dtype", [torch.float32, torch.float16, torch.bfloat16])

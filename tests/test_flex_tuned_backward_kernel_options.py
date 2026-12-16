@@ -7,7 +7,7 @@ import pytest
 from real_accelerator import (
     accelerator_device_type,
     has_real_cuda,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 import unsloth  # noqa: F401  (must precede transformers)
@@ -167,7 +167,7 @@ def test_tuned_backward_only_when_tiles_divide_the_sparse_blocks(monkeypatch, bl
 
 
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu()
+    not has_real_unsloth_accelerator()
     or __import__("torch").version.hip is not None
     or tuple(int(x) for x in __import__("torch").__version__.split("+")[0].split(".")[:2])
     < (2, 10),

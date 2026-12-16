@@ -17,11 +17,13 @@ import textwrap
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 torch = pytest.importorskip("torch")
-needs_accelerator = pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+needs_accelerator = pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "needs a supported accelerator"
+)
 
 DEVICE = accelerator_device_type()
 

@@ -9,7 +9,7 @@ import random
 from pathlib import Path
 
 import pytest
-from real_accelerator import accelerator_device_type, has_real_cuda, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_cuda, has_real_unsloth_accelerator
 
 torch = pytest.importorskip("torch")
 
@@ -280,7 +280,10 @@ def test_autocast_matches_the_per_record_head(monkeypatch):
     assert torch.equal(ours[0].argmax(-1), theirs[0].argmax(-1))
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "Inductor pads saved strides on CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "Inductor pads saved strides on a supported accelerator",
+)
 def test_checkpointed_head_trains_under_a_compiled_layer_norm(monkeypatch):
     # #13160: over 1024 tokens the first (static) graph pads mean / rstd strides; the queries'
     # dynamic recompile then served the checkpoint recompute and that backward crashed.

@@ -8,14 +8,14 @@ import pytest
 from real_accelerator import (
     accelerator_device_type,
     has_real_cuda,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 
 from unsloth.kernels import fp8
 
 CUDA = has_real_cuda()
-GPU = has_real_cuda_or_xpu()
+GPU = has_real_unsloth_accelerator()
 DEVICE = accelerator_device_type()
 HIP = torch.version.hip is not None
 needs_gpu = pytest.mark.skipif(not GPU, reason = "needs a GPU")

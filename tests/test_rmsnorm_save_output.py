@@ -7,7 +7,7 @@ normed = Y / W in backward, so the norm and the LoRA layer after it share one sa
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 
@@ -81,7 +81,7 @@ def test_guard_cache_follows_optimizer_steps_that_skip_the_version_bump():
 
 
 cuda = pytest.mark.skipif(not torch.cuda.is_available(), reason = "needs CUDA")
-gpu = pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+gpu = pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 
 
 def _run(

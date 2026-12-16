@@ -7,7 +7,7 @@ import os
 import re
 
 import pytest
-from real_accelerator import accelerator_device_type, has_real_cuda, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_cuda, has_real_unsloth_accelerator
 
 torch = pytest.importorskip("torch")
 transformers = pytest.importorskip("transformers")
@@ -483,7 +483,7 @@ def _fp8_blocks(weight):
     return q.reshape(rows, cols).contiguous(), scale.contiguous(), dequant
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "FP8 loading needs a GPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "FP8 loading needs a GPU")
 def test_fp8_checkpoint_dequantizes_exactly_and_loads_natively(tmp_path, hub_cache):
     from transformers import FineGrainedFP8Config
 

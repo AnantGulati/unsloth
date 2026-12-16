@@ -15,7 +15,7 @@ from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
     has_real_cuda,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 
@@ -432,7 +432,7 @@ def test_per_accelerator_tuples_are_still_subscripted_by_an_int(path):
         assert "layer_device, device_index = per_layer_device(decoder_layer)" in source
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a real GPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a real GPU")
 def test_cuda_layer_path_is_unchanged():
     from unsloth.models._utils import move_to_device, per_layer_device
 

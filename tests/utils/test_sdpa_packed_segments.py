@@ -3,14 +3,14 @@
 
 import pytest
 import torch
-from real_accelerator import accelerator_device_type, has_real_cuda, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_cuda, has_real_unsloth_accelerator
 
 import unsloth  # noqa: F401
 from unsloth.utils import attention_dispatch as ad
 from unsloth.utils import packing
 
 # On a host with neither CUDA nor XPU keep "cuda", so those cases still skip below.
-GPU_DEVICE = accelerator_device_type() if has_real_cuda_or_xpu() else "cuda"
+GPU_DEVICE = accelerator_device_type() if has_real_unsloth_accelerator() else "cuda"
 
 
 def _seq_info(lengths):

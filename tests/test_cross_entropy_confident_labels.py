@@ -10,7 +10,7 @@ import math
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 import torch.nn.functional as F
@@ -37,7 +37,9 @@ def _reference(
     return loss.detach(), z.grad
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 @pytest.mark.parametrize("vocab_size", [32000, 65537, 262144])
 @pytest.mark.parametrize("margin", [5.0, 10.0, 17.0, 20.0, 40.0, 80.0])
 def test_confident_label_keeps_loss_and_gradient(vocab_size, margin):
@@ -62,7 +64,9 @@ def test_confident_label_keeps_loss_and_gradient(vocab_size, margin):
     assert logits.grad[:2].double().sum(-1).abs().max() <= 1e-4 * math.exp(-margin)
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 @pytest.mark.parametrize("vocab_size", [32000, 65537, 262144])
 @pytest.mark.parametrize("softcap", [0.0, 30.0])
 def test_random_logits_match_fp64(vocab_size, softcap):
@@ -81,7 +85,9 @@ def test_random_logits_match_fp64(vocab_size, softcap):
     torch.testing.assert_close(logits.grad.double(), expected_grad, rtol = 1e-4, atol = 1e-9)
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 def test_confident_bf16_label():
     from unsloth.kernels.cross_entropy_loss import fast_cross_entropy_loss
 
@@ -100,7 +106,9 @@ def test_confident_bf16_label():
     )
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 @pytest.mark.parametrize("vocab_size, label_logit, other", [(2, 0.0, 103.0), (262144, -91.0, 0.0)])
 def test_hopeless_label_gradient_stays_at_minus_one(vocab_size, label_logit, other):
     from unsloth.kernels.cross_entropy_loss import Fast_CrossEntropyLoss

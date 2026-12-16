@@ -23,7 +23,7 @@ import unsloth  # noqa: F401
 from real_accelerator import (
     accelerator_device_type,
     has_real_cuda,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 from unsloth.kernels import fast_lora
 
@@ -171,7 +171,10 @@ def test_trainable_base_weight_gets_its_gradient(
     assert any("base_layer.weight" in name for name in ref[2])
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU autocast")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "needs device autocast on a supported accelerator",
+)
 @pytest.mark.parametrize("path", _paths("cuda"))
 @pytest.mark.parametrize("dropout,lora_bias", CONFIGS)
 @pytest.mark.parametrize(
@@ -266,7 +269,10 @@ def _dequantize_then_linear(self, x):
     return torch.nn.functional.linear(x, W.to(x.dtype))
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "bitsandbytes 4-bit needs CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "bitsandbytes 4-bit needs a supported accelerator",
+)
 @pytest.mark.parametrize("path", _paths("cuda"))
 def test_disabled_adapter_without_grad_on_4bit_base_stays_fused(monkeypatch, path):
     bnb = pytest.importorskip("bitsandbytes")

@@ -9,7 +9,7 @@ import types
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 import unsloth  # noqa: F401  (must precede transformers)
@@ -21,7 +21,9 @@ N_HEADS, N_KV, HEAD_DIM, HIDDEN = 8, 2, 64, 256
 
 DEVICE = accelerator_device_type()
 
-cuda_or_xpu = pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU only")
+cuda_or_xpu = pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "needs a supported accelerator"
+)
 
 
 def _attention(dtype, device):

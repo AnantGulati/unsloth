@@ -14,7 +14,7 @@ from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
     has_real_cuda,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 torch = pytest.importorskip("torch")
@@ -817,7 +817,7 @@ def test_trainer_uses_one_gpu_and_the_set_batch_on_a_multi_gpu_machine(checkpoin
     assert trainer._wrap_model(model) is model
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "measures GPU memory")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "measures GPU memory")
 def test_lora_save_does_not_copy_the_encoder_on_the_gpu(checkpoint, tmp_path):
     model, tokenizer = FastDecisionModel.from_pretrained(
         str(checkpoint), use_gradient_checkpointing = False
@@ -1656,7 +1656,7 @@ def test_kl_regularization_needs_a_lora_clef(clef_checkpoint, tmp_path):
 
 
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu(), reason = "Unsloth's float16 path for Qwen3.5 needs a GPU"
+    not has_real_unsloth_accelerator(), reason = "Unsloth's float16 path for Qwen3.5 needs a GPU"
 )
 @pytest.mark.parametrize("dtype", [torch.float16, torch.bfloat16])
 def test_clef_trains_in_float16_and_bfloat16(clef_checkpoint, tmp_path, dtype):

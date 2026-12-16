@@ -10,7 +10,7 @@ import pytest
 import torch
 
 import unsloth.utils.packing as packing
-from real_accelerator import accelerator_device_type, has_real_cuda, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_cuda, has_real_unsloth_accelerator
 
 
 def _old_packed_info(seq_lengths, device):
@@ -162,7 +162,9 @@ def test_fused_ce_int_divisor_is_bitwise_torch_tensor():
 
 
 _needs_cuda = pytest.mark.skipif(not has_real_cuda(), reason = "needs a CUDA device")
-_needs_gpu = pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+_needs_gpu = pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "needs a supported accelerator"
+)
 
 
 def _count_syncs(fn):

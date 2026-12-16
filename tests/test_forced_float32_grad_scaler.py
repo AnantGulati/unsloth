@@ -30,7 +30,7 @@ torch = pytest.importorskip("torch")
 from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 DEVICE = accelerator_device_type()
@@ -97,7 +97,7 @@ def _finite(x):
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_forced_float32_float16_training_has_a_grad_scaler(tmp_path):
     on = _run(tmp_path, "float16")
     assert on["forced"], "a float16 Gemma-4 load must take the forced float32 path"
@@ -122,7 +122,7 @@ def test_forced_float32_float16_training_has_a_grad_scaler(tmp_path):
 
 @pytest.mark.gpu
 @pytest.mark.skipif(
-    not (has_real_cuda_or_xpu() and accelerator_module().is_bf16_supported()),
+    not (has_real_unsloth_accelerator() and accelerator_module().is_bf16_supported()),
     reason = "needs a bfloat16 GPU",
 )
 def test_bfloat16_training_has_no_extra_grad_scaler(tmp_path):
@@ -195,7 +195,7 @@ _OPT_SCRIPT = textwrap.dedent(
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_forced_float32_grad_scaler_update_matches_float32_reference(tmp_path):
     script = tmp_path / "opt.py"
     script.write_text(_OPT_SCRIPT)

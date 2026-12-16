@@ -9,7 +9,7 @@ import pytest
 from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )
 
 torch = pytest.importorskip("torch")
@@ -19,7 +19,7 @@ MIN_NEW_TOKENS = 4
 MAX_NEW_TOKENS = 16
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "requires a CUDA or XPU GPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "requires a supported accelerator")
 def test_gpu_generation_smoke():
     try:
         from transformers import AutoModelForCausalLM, AutoTokenizer

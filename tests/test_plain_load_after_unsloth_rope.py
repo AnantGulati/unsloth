@@ -10,7 +10,7 @@ import sys
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 from packaging.version import Version
@@ -27,8 +27,8 @@ def _has_real_gpu():
 
 pytestmark = [
     pytest.mark.skipif(
-        not has_real_cuda_or_xpu(),
-        reason = "Unsloth's rotary classes build CUDA / XPU caches in __init__",
+        not has_real_unsloth_accelerator(),
+        reason = "Unsloth's rotary classes build device caches in __init__",
     ),
     pytest.mark.skipif(
         Version(transformers.__version__) < Version("5.0.0"),

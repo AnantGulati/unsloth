@@ -10,7 +10,7 @@ import pytest
 torch = pytest.importorskip("torch")
 
 from core.inference import diffusion_lora_files as lf  # noqa: E402
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu  # noqa: E402
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator  # noqa: E402
 
 REWRITE_METADATA_ENV = "UNSLOTH_DIFFUSION_LORA_REWRITE_METADATA"
 
@@ -370,8 +370,8 @@ def test_a_dora_lokr_is_refused(tmp_path):
 
 
 def test_compiled_block_reads_a_new_lokr_weight():
-    if not has_real_cuda_or_xpu():
-        pytest.skip("needs CUDA or XPU")
+    if not has_real_unsloth_accelerator():
+        pytest.skip("needs a supported accelerator")
     dev = accelerator_device_type()
     block = _Block().to(dev).bfloat16()
     adapter = lf.KronAdapter(block, block.proj["q"], torch.randn(4, 3), torch.randn(9, 8), 1.0)
@@ -393,8 +393,8 @@ def test_moss_and_anima_have_a_lora_loader():
 @pytest.mark.parametrize("use_stream", [False, True])
 def test_lokr_attached_under_group_offload_moves_with_its_group(tmp_path, use_stream):
     """LoKR attached under group offload: groups rebuild, so factors move with their block."""
-    if not has_real_cuda_or_xpu():
-        pytest.skip("needs CUDA or XPU")
+    if not has_real_unsloth_accelerator():
+        pytest.skip("needs a supported accelerator")
     from diffusers.hooks import apply_group_offloading
     from safetensors.torch import save_file
 

@@ -11,7 +11,7 @@ from packaging.version import Version
 from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 from unsloth.utils import attention_dispatch as ad
@@ -98,7 +98,7 @@ def test_padded_masked_call_is_exact(monkeypatch, q_len, additive, gqa):
         torch.testing.assert_close(a, b, atol = 1e-5, rtol = 1e-5)
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 @pytest.mark.parametrize("gqa", [False, True])
 def test_compiled_masked_training_sdpa_backward_at_unaligned_lengths(gqa):
     """Compiled bf16 backward at lengths 9..17: no fault, matches eager, one dynamic graph."""

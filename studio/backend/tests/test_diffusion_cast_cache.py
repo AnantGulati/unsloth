@@ -22,7 +22,7 @@ if str(BACKEND) not in sys.path:
 
 from core.inference import diffusion_cast_cache as CC  # noqa: E402
 from core.inference import diffusion_prequant_cache as C  # noqa: E402
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu  # noqa: E402
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator  # noqa: E402
 
 FP16_DEFAULT = {"vae": torch.float32, "default": torch.float16}
 
@@ -282,7 +282,7 @@ def test_save_when_kept_fp32_tensors_exceed_the_sample_size(pipe_dir, monkeypatc
     _identical(dense, CC.read(cand))
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_resident_device_module_is_read_back_bit_identical(pipe_dir):
     cand = _by_name(CC.candidates(pipe_dir, torch_dtype = FP16_DEFAULT))["transformer"]
     dense = _dense(cand)

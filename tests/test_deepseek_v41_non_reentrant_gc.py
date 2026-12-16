@@ -10,12 +10,14 @@ import sys
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 torch = pytest.importorskip("torch")
 
-pytestmark = pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "importing unsloth needs a GPU")
+pytestmark = pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "importing unsloth needs a GPU"
+)
 
 DEVICE = accelerator_device_type()
 

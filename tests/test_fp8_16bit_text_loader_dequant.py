@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 import torch
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 import unsloth  # noqa: F401
 from unsloth.models.loader_utils import _fp8_dequantize_quantization_config
@@ -111,7 +111,10 @@ def _write_tiny_block_fp8_llama(path):
 
 
 @pytest.mark.skipif(not _HAS_DEQUANTIZE, reason = "transformers has no fp8 dequantize flag")
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "fp8 checkpoints load on CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "fp8 checkpoints load on a supported accelerator",
+)
 @pytest.mark.parametrize("load_in_16bit", [True, False])
 def test_fast_language_model_16bit_load_dequantizes(tmp_path, load_in_16bit):
     """Subprocess: FastLanguageModel patches the Llama classes process-wide."""
@@ -188,7 +191,10 @@ def _write_tiny_block_fp8_qwen3_moe(path):
 
 
 @pytest.mark.skipif(not _HAS_DEQUANTIZE, reason = "transformers has no fp8 dequantize flag")
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "fp8 checkpoints load on CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "fp8 checkpoints load on a supported accelerator",
+)
 @pytest.mark.parametrize("arch", ["llama", "qwen3_moe"])
 def test_dequantized_load_saves_and_reloads_16bit_weights(tmp_path, arch):
     from safetensors import safe_open
@@ -329,7 +335,10 @@ def _write_tiny_tokenizer(path):
 
 
 @pytest.mark.skipif(not _HAS_DEQUANTIZE, reason = "transformers has no fp8 dequantize flag")
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "fp8 checkpoints load on CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "fp8 checkpoints load on a supported accelerator",
+)
 @pytest.mark.parametrize("cls_name", ["FastLanguageModel", "FastModel"])
 def test_explicit_dequantize_config_saves_without_fp8_config(tmp_path, cls_name):
     src, dst = tmp_path / "src", tmp_path / "saved"

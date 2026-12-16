@@ -9,7 +9,11 @@ import pytest
 import torch
 
 import unsloth.kernels.rope_embedding as RE
-from real_accelerator import accelerator_device_type, accelerator_module, has_real_cuda_or_xpu
+from real_accelerator import (
+    accelerator_device_type,
+    accelerator_module,
+    has_real_unsloth_accelerator,
+)
 
 
 class _FakeQ:
@@ -200,7 +204,10 @@ def test_hand_dispatched_split_syncs_from_the_first_call(monkeypatch, synced):
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "Triton RoPE kernel needs CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "Triton RoPE kernel needs a supported accelerator",
+)
 @pytest.mark.parametrize("use_indices", [False, True])
 def test_real_kernel_single_device_no_sync_same_result(monkeypatch, use_indices):
     monkeypatch.setattr(RE, "_SPLIT_MODELS", weakref.WeakSet(), raising = False)

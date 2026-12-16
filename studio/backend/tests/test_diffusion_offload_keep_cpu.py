@@ -13,7 +13,11 @@ torch = pytest.importorskip("torch")
 hooks = pytest.importorskip("accelerate.hooks")
 
 from core.inference import diffusion_memory as dm  # noqa: E402
-from real_accelerator import accelerator_device_type, has_real_cuda, has_real_cuda_or_xpu  # noqa: E402
+from real_accelerator import (  # noqa: E402
+    accelerator_device_type,
+    has_real_cuda,
+    has_real_unsloth_accelerator,
+)
 
 
 def _pipe(device, *names):
@@ -164,7 +168,9 @@ def test_model_offload_plan_wraps_the_pipeline():
     assert _wrapped(pipe.transformer)
 
 
-cuda = pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+cuda = pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "needs a supported accelerator"
+)
 DEVICE = accelerator_device_type()
 # Host pinning (dm._pin_host_weights) only runs when torch.cuda is available: pinned cases keep
 # the CUDA gate.

@@ -8,7 +8,7 @@ import types
 
 import pytest
 import torch
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 from unsloth.kernels import fp8 as F8
 from torch_version_tag import drop_rocm_tag  # noqa: E402
@@ -190,8 +190,8 @@ def test_torchao_block_matmul_routes_empty_inputs_to_triton(monkeypatch):
 
 
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu() or F8.torchao_blockwise_gemm is None,
-    reason = "needs CUDA or XPU and torchao's blockwise GEMM",
+    not has_real_unsloth_accelerator() or F8.torchao_blockwise_gemm is None,
+    reason = "needs a supported accelerator and torchao's blockwise GEMM",
 )
 def test_fp8_block_matmul_empty_rows_on_gpu():
     # The real kernels: an empty activation gives an empty output instead of a math domain error.

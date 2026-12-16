@@ -5,7 +5,7 @@ import pytest
 from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 torch = pytest.importorskip("torch")
@@ -14,7 +14,9 @@ ct_forward = pytest.importorskip("compressed_tensors.quantization.lifecycle.forw
 
 CUDA = torch.cuda.is_available()
 DEVICE = accelerator_device_type()
-needs_gpu = pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+needs_gpu = pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "needs a supported accelerator"
+)
 
 
 @pytest.fixture(scope = "module")

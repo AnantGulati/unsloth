@@ -4,13 +4,16 @@
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )
 import torch
 
 pytestmark = [
     pytest.mark.gpu,
-    pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required"),
+    pytest.mark.skipif(
+        not has_real_unsloth_accelerator(),
+        reason = "Triton kernels need a supported accelerator",
+    ),
 ]
 
 DEVICE = accelerator_device_type()

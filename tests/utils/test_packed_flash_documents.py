@@ -7,11 +7,12 @@ import pytest
 import torch
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 pytestmark = pytest.mark.skipif(
-    not has_real_cuda_or_xpu(), reason = "Unsloth's model forwards need a CUDA or XPU device"
+    not has_real_unsloth_accelerator(),
+    reason = "Unsloth's model forwards need a supported accelerator",
 )
 
 DEVICE = accelerator_device_type()

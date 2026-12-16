@@ -17,7 +17,7 @@ pytest.importorskip("transformers.models.longcat_flash")
 safetensors_torch = pytest.importorskip("safetensors.torch")
 
 import torch.nn.functional as F  # noqa: E402
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu  # noqa: E402
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator  # noqa: E402
 from transformers import AutoConfig, AutoModelForCausalLM  # noqa: E402
 
 from unsloth.import_fixes import fix_transformers_longcat_lsa_config  # noqa: E402
@@ -416,7 +416,7 @@ def test_ngram_ids_follow_the_sglang_kernel(tiny):
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_split_model_keeps_the_token_table_where_accelerate_put_it(tiny):
     # Accelerate hooks move every `.to`-able arg: never pass the embed_tokens module itself.
     from accelerate.hooks import AlignDevicesHook, add_hook_to_module

@@ -19,7 +19,7 @@ from core.inference import diffusion_speed as ds  # noqa: E402
 from real_accelerator import (  # noqa: E402
     accelerator_device_type,
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )
 
 DEVICE = accelerator_device_type()
@@ -473,7 +473,7 @@ def _run_norm(
     ids = ["wan_layernorm", "ltx23_rmsnorm", "qwen_image_text_layernorm"],
 )
 def test_filter_option_gives_the_norm_one_config(monkeypatch, tmp_path, build):
-    if not has_real_cuda_or_xpu() or (
+    if not has_real_unsloth_accelerator() or (
         DEVICE == "cuda" and torch.cuda.get_device_capability()[0] < 8
     ):
         pytest.skip("needs an sm80+ CUDA GPU or an XPU")

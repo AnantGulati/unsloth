@@ -16,7 +16,7 @@ import sys
 import types
 
 import pytest
-from real_accelerator import accelerator_device_type, has_real_cuda, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_cuda, has_real_unsloth_accelerator
 
 torch = pytest.importorskip("torch")
 
@@ -2455,7 +2455,10 @@ def _check_block(layers, run, x, cls):
             torch.testing.assert_close(gg[k], gw[k], rtol = 1e-3, atol = 1e-5)
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "compiled block needs CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "compiled block needs a supported accelerator",
+)
 def test_qwen3_block_matches_stock():
     pytest.importorskip("unsloth")
     from transformers.models.qwen3 import modeling_qwen3 as modeling
@@ -2508,7 +2511,10 @@ def test_block_flex_forces_the_main_kernel(monkeypatch):
     ]
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "compiled block needs CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "compiled block needs a supported accelerator",
+)
 @pytest.mark.parametrize("guard", ["0", "1"], ids = ["no_align_guard", "torch_guard"])
 def test_block_does_not_recompile_per_length_mod_8(monkeypatch, guard):
     """torch 2.14 SDPA lowering guards `Mod(s, 8)` on strides: a block recompiled per alignment class."""
@@ -2582,7 +2588,10 @@ def test_block_does_not_recompile_per_length_mod_8(monkeypatch, guard):
     assert bool(mod_8) is (guard == "1"), reasons
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "flex_attention kernels need CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "flex_attention kernels need a supported accelerator",
+)
 def test_block_flex_options_lower_short_gqa_training_queries():
     """Qwen3.5 GRPO shapes: with the block options, compiled flex fwd + bwd lower and match eager."""
     from torch.nn.attention.flex_attention import create_block_mask, flex_attention
@@ -2614,7 +2623,10 @@ def test_block_flex_options_lower_short_gqa_training_queries():
         torch.testing.assert_close(a.grad.float(), b.grad, atol = 5e-2, rtol = 5e-2)
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "compiled block needs CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "compiled block needs a supported accelerator",
+)
 def test_short_gqa_flex_block_stays_compiled():
     """Short GQA head_dim 256 batches used to fail flex decoding lowering and demote every block."""
     pytest.importorskip("unsloth")

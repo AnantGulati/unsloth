@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from real_accelerator import (  # tests/_shared, on sys.path via tests/conftest.py
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )
 import torch
 
@@ -143,7 +143,7 @@ _GPU_SCRIPT = textwrap.dedent(
 )
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU GPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 @pytest.mark.parametrize("save_method", ["merged_4bit", "merged_4bit_forced"])
 def test_fsdp2_merged_4bit_merges_lora_bias_into_a_sharded_base_bias(tmp_path, save_method):
     pytest.importorskip("bitsandbytes")

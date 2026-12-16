@@ -16,7 +16,7 @@ import pytest
 import torch
 import unsloth  # noqa: F401
 
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 from unsloth.kernels import fast_lora
 from unsloth.kernels import utils as kernel_utils
 
@@ -120,8 +120,8 @@ def test_no_new_graph_breaks_before_torch_2_11(monkeypatch, dropout, lora_bias):
 def test_dropout_and_bias_paths_keep_no_global_dequant_scratch(
     monkeypatch, dropout, lora_bias, path
 ):
-    if not has_real_cuda_or_xpu():
-        pytest.skip("needs a CUDA or XPU GPU for bitsandbytes 4-bit weights")
+    if not has_real_unsloth_accelerator():
+        pytest.skip("needs a supported accelerator for bitsandbytes 4-bit weights")
     device = accelerator_device_type()
     bnb = pytest.importorskip("bitsandbytes")
     linear = lambda i, o: bnb.nn.Linear4bit(

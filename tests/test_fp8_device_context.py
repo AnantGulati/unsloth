@@ -177,7 +177,7 @@ def _require_two_accelerator_devices():
         return "cuda", torch
     if hasattr(torch, "xpu") and torch.xpu.is_available() and torch.xpu.device_count() >= 2:
         return "xpu", torch
-    pytest.skip("requires at least two CUDA or XPU devices")
+    pytest.skip("requires at least two supported accelerators")
 
 
 def test_weight_dequant_block_runs_on_tensor_device_when_current_device_differs() -> None:

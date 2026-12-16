@@ -10,7 +10,7 @@ import sys
 import types
 
 import pytest
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 DEVICE = accelerator_device_type()
 
@@ -119,7 +119,10 @@ def _run(code):
     return {line.split(" ", 1)[0]: json.loads(line.split(" ", 1)[1]) for line in lines}
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "FastLanguageModel loads need CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "FastLanguageModel loads need a supported accelerator",
+)
 def test_plain_transformers_after_fast_language_model_matches_a_fresh_process(tmp_path):
     import torch
 

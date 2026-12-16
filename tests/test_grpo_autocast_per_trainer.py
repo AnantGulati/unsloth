@@ -587,10 +587,12 @@ if __name__ == "__main__":
 def test_an_outer_autocast_is_inherited_rather_than_overridden():
     """Omit the dtype key rather than passing a nullcontext sentinel: autocast only accepts a
     torch.dtype."""
-    from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+    from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
-    if not has_real_cuda_or_xpu():
-        pytest.skip("needs CUDA or XPU: torch.is_autocast_enabled(device) is the branch")
+    if not has_real_unsloth_accelerator():
+        pytest.skip(
+            "needs a supported accelerator: torch.is_autocast_enabled(device) is the branch"
+        )
     from unsloth.models.rl_replacements import _unsloth_grpo_autocast_kwargs
 
     device = accelerator_device_type()

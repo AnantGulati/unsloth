@@ -19,7 +19,11 @@ from core.inference.diffusion_memory import (
     torchao_scheme_streams,
     torchao_survives_plan,
 )
-from real_accelerator import accelerator_device_type, accelerator_module, has_real_cuda_or_xpu
+from real_accelerator import (
+    accelerator_device_type,
+    accelerator_module,
+    has_real_unsloth_accelerator,
+)
 
 ENV = "UNSLOTH_DIFFUSION_INT8_STREAM_TORCHAO17"
 AO17, AO18, AO16 = (0, 17), (0, 18), (0, 16)
@@ -162,8 +166,8 @@ def test_int8_tensor_module_keeps_the_stream(monkeypatch, _apply_env):
 
 def _v1_int8_stack():
     torch = pytest.importorskip("torch")
-    if not has_real_cuda_or_xpu():
-        pytest.skip("needs CUDA or XPU (pinned host memory)")
+    if not has_real_unsloth_accelerator():
+        pytest.skip("needs a supported accelerator (pinned host memory)")
     try:
         from torchao.quantization.linear_activation_quantized_tensor import (  # noqa: F401
             LinearActivationQuantizedTensor,

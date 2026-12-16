@@ -8,7 +8,7 @@ import sys
 import types
 
 import pytest
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 
 def test_compiled_classes_are_swapped_back_for_the_fast_patcher(monkeypatch):
@@ -72,7 +72,8 @@ def test_pre_patch_changes_are_recorded_once_and_undone_for_the_compiler(monkeyp
 
 
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu(), reason = "FastModel / FastLanguageModel loads need CUDA or XPU"
+    not has_real_unsloth_accelerator(),
+    reason = "FastModel / FastLanguageModel loads need a supported accelerator",
 )
 @pytest.mark.parametrize("order", ["FastModel,FastLanguageModel", "FastLanguageModel,FastModel"])
 def test_both_loaders_on_the_same_family_in_one_process(tmp_path, order):

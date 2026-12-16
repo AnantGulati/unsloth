@@ -9,7 +9,7 @@ import pytest
 
 import unsloth  # noqa: F401  (must precede transformers)
 from unsloth.models._utils import embedding_applies_scale
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 torch = pytest.importorskip("torch")
 
@@ -77,8 +77,8 @@ def _tiny_checkpoint(path, repo):
 
 
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu(),
-    reason = "loads tiny Gemma checkpoints through FastLanguageModel on CUDA or XPU",
+    not has_real_unsloth_accelerator(),
+    reason = "loads tiny Gemma checkpoints through FastLanguageModel on a supported accelerator",
 )
 @pytest.mark.parametrize(
     "repo, module_name",

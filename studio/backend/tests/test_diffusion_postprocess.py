@@ -14,13 +14,15 @@ import numpy as np
 import pytest
 
 from core.inference import diffusion_postprocess as dp
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 torch = pytest.importorskip("torch")
 ip_mod = pytest.importorskip("diffusers.image_processor")
 VaeImageProcessor = ip_mod.VaeImageProcessor
 
-needs_cuda = pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+needs_cuda = pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "needs a supported accelerator"
+)
 DEVICE = accelerator_device_type()
 
 

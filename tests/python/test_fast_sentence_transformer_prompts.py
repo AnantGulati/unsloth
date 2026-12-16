@@ -5,15 +5,15 @@ import json
 
 import pytest
 
-from real_accelerator import has_real_cuda_or_xpu
+from real_accelerator import has_real_unsloth_accelerator
 
 
 PROMPTS = {"query": "task: search result | query: ", "document": "title: none | text: "}
 
 
 def _save_decoder_sentence_model(tmp_path):
-    if not has_real_cuda_or_xpu():
-        pytest.skip("the FastModel route requires CUDA or XPU")
+    if not has_real_unsloth_accelerator():
+        pytest.skip("the FastModel route requires a supported accelerator")
     pytest.importorskip("sentence_transformers")
     import unsloth  # noqa: F401
     from transformers import Gemma3TextConfig, Gemma3TextModel, PreTrainedTokenizerFast

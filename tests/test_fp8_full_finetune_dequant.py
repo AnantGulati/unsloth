@@ -11,7 +11,7 @@ import sys
 
 import pytest
 import torch
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_fp8_16bit_text_loader_dequant import _write_tiny_block_fp8_llama  # noqa: E402
@@ -162,7 +162,8 @@ def _write_tiny_tokenizer(path):
 
 @pytest.mark.skipif(not _HAS_DEQUANTIZE, reason = "transformers has no fp8 dequantize flag")
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu(), reason = "fp8 checkpoints load as fp8 only on CUDA or XPU"
+    not has_real_unsloth_accelerator(),
+    reason = "fp8 checkpoints load as fp8 only on a supported accelerator",
 )
 def test_full_finetuning_loads_and_saves_dequantized_weights(tmp_path):
     src, dst = tmp_path / "src", tmp_path / "saved"

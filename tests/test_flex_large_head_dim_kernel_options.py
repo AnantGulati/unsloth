@@ -5,7 +5,7 @@
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 import unsloth  # noqa: F401  (must precede transformers)
@@ -198,8 +198,8 @@ def test_compiled_flex_backward_matches_eager_for_a_short_static_batch():
     # where flex_decoding's padded logsumexp gave grads off by 10x.
     import torch
 
-    if not has_real_cuda_or_xpu():
-        pytest.skip("needs a CUDA or XPU device for the Triton flex kernels")
+    if not has_real_unsloth_accelerator():
+        pytest.skip("needs a supported accelerator for the Triton flex kernels")
     try:
         from torch.nn.attention.flex_attention import create_block_mask
     except ImportError:

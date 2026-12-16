@@ -17,7 +17,7 @@ xpu_available = hasattr(torch, "xpu") and torch.xpu.is_available()
 device = "cuda" if cuda_available else "xpu" if xpu_available else "cpu"
 
 pytestmark = pytest.mark.skipif(
-    not (cuda_available or xpu_available), reason = "requires a CUDA or XPU GPU"
+    not (cuda_available or xpu_available), reason = "requires a supported accelerator"
 )
 
 MODEL_NAME = "unsloth/Qwen2.5-0.5B-Instruct"

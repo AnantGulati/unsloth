@@ -144,14 +144,14 @@ def test_varlen_probe_takes_symbolic_head_sizes(dynamic):
     assert breaks == 0
 
 
-def _has_real_cuda_or_xpu():
+def _has_real_unsloth_accelerator():
     try:
         from real_accelerator import (
-            has_real_cuda_or_xpu,
+            has_real_unsloth_accelerator,
         )  # tests/_shared, on sys.path via tests/conftest.py
     except Exception:
         return torch.cuda.is_available()
-    return has_real_cuda_or_xpu()
+    return has_real_unsloth_accelerator()
 
 
 def _accelerator_device_type():
@@ -164,7 +164,9 @@ def _accelerator_device_type():
     return accelerator_device_type()
 
 
-@pytest.mark.skipif(not _has_real_cuda_or_xpu(), reason = "needs a real CUDA or XPU device")
+@pytest.mark.skipif(
+    not _has_real_unsloth_accelerator(), reason = "needs a real supported accelerator"
+)
 @pytest.mark.parametrize("dynamic", [False, True])
 def test_cuda_gqa_sdpa_compiles_fullgraph(dynamic):
     # The CUDA GQA probe runs only on CUDA tensors: noncausal bf16 GQA, no mask, forward + backward.

@@ -16,7 +16,7 @@ from core.inference import diffusion_eager_patches as ep  # noqa: E402
 from core.inference.diffusion_autoopt import apply as aa  # noqa: E402
 from core.inference.diffusion_autoopt import patches as ap  # noqa: E402
 from diffusers.models.normalization import AdaLayerNormZero, RMSNorm  # noqa: E402
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu  # noqa: E402
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator  # noqa: E402
 
 
 class ZImageTransformer2DModel(torch.nn.Module):  # name-only stand-in for the class gate
@@ -93,7 +93,10 @@ def test_registry_kill_switch(monkeypatch):
     assert RMSNorm.forward is orig
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU for fp16 kernels")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "needs a supported accelerator for fp16 kernels",
+)
 def test_fused_fp16_is_at_least_as_close_to_fp64():
     torch.manual_seed(0)
     dev = accelerator_device_type()

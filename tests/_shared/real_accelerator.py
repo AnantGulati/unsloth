@@ -56,32 +56,16 @@ def has_real_xpu() -> bool:
     return _REAL_XPU
 
 
-def has_real_cuda_or_xpu() -> bool:
-    """A real CUDA (or ROCm) GPU or a real Intel XPU: the devices Unsloth's Triton and torch GPU paths run on.
-
-    Narrower than has_real_accelerator(), which is also true for MPS / NPU hosts through torch.accelerator.
-    """
-    return has_real_cuda() or has_real_xpu()
-
-
 def accelerator_device_type() -> str:
-    """'cuda' on CUDA / ROCm hosts, 'xpu' on Intel XPU hosts, else 'cpu'. CUDA wins when both exist."""
-    if has_real_cuda():
-        return "cuda"
-    if has_real_xpu():
-        return "xpu"
-    return "cpu"
+    """Where tests put device tensors: unsloth_device_type(), i.e. any accelerator Unsloth supports
+    ("cuda" on NVIDIA and ROCm, "xpu", "npu", ...), else "cpu". CUDA wins when both exist."""
+    return unsloth_device_type()
 
 
 def accelerator_module():
-    """torch.cuda or torch.xpu for the device accelerator_device_type() picks (same synchronize / memory-stats /
-    Stream / Event API). Raises on a host with neither."""
-    import torch
-
-    device_type = accelerator_device_type()
-    if device_type == "cpu":
-        raise RuntimeError("no CUDA or XPU device")
-    return getattr(torch, device_type)
+    """The torch module for accelerator_device_type() (torch.cuda, torch.xpu, torch.npu, ...),
+    with the same synchronize / memory-stats / Stream / Event API. Raises without one."""
+    return device_module()
 
 
 # Device types Unsloth's GPU paths run on, as unsloth/device_type.py get_device_type() names them

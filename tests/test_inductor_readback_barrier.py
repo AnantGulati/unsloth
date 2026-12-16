@@ -25,7 +25,7 @@ import types
 
 import pytest
 import torch
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _FIXES = os.path.join(_ROOT, "unsloth", "import_fixes.py")
@@ -204,7 +204,9 @@ _GPU_RUNNER = textwrap.dedent(
 )
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "Inductor Triton codegen needs a GPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Inductor Triton codegen needs a GPU"
+)
 def test_generated_reduction_syncs_before_the_reload(tmp_path):
     env = dict(
         os.environ,

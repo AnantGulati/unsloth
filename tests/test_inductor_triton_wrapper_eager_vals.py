@@ -12,7 +12,7 @@ import textwrap
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 torch = pytest.importorskip("torch")
@@ -84,7 +84,7 @@ _CHILD = textwrap.dedent("""
 """)
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a GPU with Triton")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a GPU with Triton")
 def test_dynamic_size1_strided_triton_mutation_compiles(tmp_path):
     env = dict(os.environ, UNSLOTH_DISABLE_AUTO_UPDATES = "1")
     child = tmp_path / "child.py"  # triton.jit reads the kernel's source file

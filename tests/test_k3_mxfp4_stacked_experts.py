@@ -26,7 +26,7 @@ import pytest
 from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 from torch import nn
@@ -516,7 +516,7 @@ def _load(path):
     )
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 @pytest.mark.skipif(
     not (HAS_CT and HAS_CONVERTERS),
     reason = "needs compressed-tensors and the transformers 5.8+ loader",
@@ -564,7 +564,7 @@ def test_remote_code_checkpoint_loads_packed_bytes_verbatim(tmp_path, monkeypatc
     assert model.layers[0].mlp.gate.weight.grad is not None
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 @pytest.mark.skipif(
     not (HAS_CT and HAS_CONVERTERS),
     reason = "needs compressed-tensors and the transformers 5.8+ loader",
@@ -665,7 +665,7 @@ def test_compressed_tensors_route_stacks_the_adopted_experts_verbatim():
             torch.testing.assert_close(experts[e](x), want[index][e], atol = 1e-2, rtol = 1e-2)
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 @pytest.mark.skipif(
     not (HAS_CT and HAS_CONVERTERS), reason = "needs compressed-tensors and the transformers 5 loader"
 )
@@ -955,7 +955,7 @@ def test_a_packed_linear_without_its_scale_is_not_kept_packed():
     assert plan_mxfp4_keep_packed(model, _keys(extra = extra[:1])) is None
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_compressed_tensors_route_stacking_stages_gate_up_then_down():
     from unsloth.models.mxfp4_compressed_linear import stack_packed_expert_linears
 

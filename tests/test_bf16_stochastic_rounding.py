@@ -13,7 +13,7 @@ import torch
 from real_accelerator import (
     accelerator_device_type,
     has_real_cuda,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 STEPS = 30
@@ -179,7 +179,7 @@ def test_trainer_hook_enables_unsloth_models_only(sr):
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "requires CUDA or XPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "requires a supported accelerator")
 @pytest.mark.parametrize("name", ["AdamW8bit", "PagedAdamW8bit"])
 def test_bitsandbytes_keeps_the_float32_update(sr, name):
     bnb = pytest.importorskip("bitsandbytes")

@@ -102,8 +102,10 @@ def _cuda_or_xpu_is_available():
         import torch  # noqa: F401
     except ImportError:
         return False
-    from real_accelerator import has_real_cuda_or_xpu  # tests/_shared, via tests/conftest.py
-    return has_real_cuda_or_xpu()
+    from real_accelerator import (
+        has_real_unsloth_accelerator,
+    )  # tests/_shared, via tests/conftest.py
+    return has_real_unsloth_accelerator()
 
 
 @pytest.mark.skipif(not _cuda_or_xpu_is_available(), reason = "needs a GPU to load a 4-bit model")

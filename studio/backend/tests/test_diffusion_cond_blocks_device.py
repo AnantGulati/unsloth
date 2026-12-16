@@ -8,10 +8,14 @@ import pytest
 torch = pytest.importorskip("torch")
 
 from core.inference import diffusion_cond_blocks as cb  # noqa: E402
-from real_accelerator import accelerator_device_type, has_real_cuda, has_real_cuda_or_xpu  # noqa: E402
+from real_accelerator import (  # noqa: E402
+    accelerator_device_type,
+    has_real_cuda,
+    has_real_unsloth_accelerator,
+)
 
 pytestmark = pytest.mark.skipif(
-    not has_real_cuda_or_xpu(), reason = "needs a CUDA, ROCm or XPU device"
+    not has_real_unsloth_accelerator(), reason = "needs a CUDA, ROCm or XPU device"
 )
 
 

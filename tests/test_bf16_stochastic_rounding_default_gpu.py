@@ -12,10 +12,10 @@ import pytest
 torch = pytest.importorskip("torch")
 
 from real_accelerator import (
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
-if not has_real_cuda_or_xpu():
+if not has_real_unsloth_accelerator():
     pytest.skip("needs a GPU (import unsloth)", allow_module_level = True)
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

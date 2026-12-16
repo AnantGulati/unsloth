@@ -9,7 +9,7 @@ import pytest
 
 import unsloth  # noqa: F401  (must precede transformers)
 import unsloth.models.gemma2 as g2
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 torch = pytest.importorskip("torch")
 
@@ -95,8 +95,8 @@ def test_single_row_decode_passes_no_mask(monkeypatch, flash):
 
 
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu(),
-    reason = "loads tiny Gemma checkpoints through FastLanguageModel on CUDA or XPU",
+    not has_real_unsloth_accelerator(),
+    reason = "loads tiny Gemma checkpoints through FastLanguageModel on a supported accelerator",
 )
 def test_prefill_global_layers_see_past_the_window():
     from unsloth import FastLanguageModel
@@ -137,8 +137,8 @@ def test_decode_masks_follow_each_layer_device(monkeypatch):
 
 
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu(),
-    reason = "loads tiny Gemma checkpoints through FastLanguageModel on CUDA or XPU",
+    not has_real_unsloth_accelerator(),
+    reason = "loads tiny Gemma checkpoints through FastLanguageModel on a supported accelerator",
 )
 def test_prefill_masks_short_batches_and_4d(monkeypatch):
     import unsloth.models.llama as llama_module
@@ -172,8 +172,8 @@ def test_prefill_masks_short_batches_and_4d(monkeypatch):
 
 
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu(),
-    reason = "loads tiny Gemma checkpoints through FastLanguageModel on CUDA or XPU",
+    not has_real_unsloth_accelerator(),
+    reason = "loads tiny Gemma checkpoints through FastLanguageModel on a supported accelerator",
 )
 def test_unpadded_prefill_uses_static_masks(monkeypatch):
     import unsloth.models.llama as llama_module

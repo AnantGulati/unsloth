@@ -7,7 +7,7 @@ import pytest
 from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 
@@ -61,7 +61,9 @@ def _check(norm, reference, dtype):
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 @pytest.mark.parametrize("gemma", [False, True])
 @pytest.mark.parametrize("save_output", [False, True])
 @pytest.mark.parametrize("train_weight", [False, True])
@@ -84,7 +86,9 @@ def test_rms_layernorm_backward_leaves_shared_grad_alone(
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 @pytest.mark.parametrize("train_weight", [False, True])
 @pytest.mark.parametrize("dtype", [torch.float32, torch.float16, torch.bfloat16])
 def test_layernorm_backward_leaves_shared_grad_alone(train_weight, dtype):
@@ -97,7 +101,9 @@ def test_layernorm_backward_leaves_shared_grad_alone(train_weight, dtype):
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 @pytest.mark.parametrize("gemma", [False, True])
 @pytest.mark.parametrize("save_output", [False, True])
 @pytest.mark.parametrize("dtype", [torch.float32, torch.float16, torch.bfloat16])
@@ -142,7 +148,9 @@ def test_rms_layernorm_reuse_grad_matches_and_saves_a_buffer(
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 def test_final_norm_reuses_grad_only_under_the_causal_lm_head(monkeypatch):
     # A base model hands the final norm's output to the caller, so the caller's grad_outputs must
     # survive; only the CausalLM head, which consumes it itself, lets the norm write over its grad.
@@ -200,7 +208,9 @@ def test_final_norm_reuses_grad_only_under_the_causal_lm_head(monkeypatch):
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "CUDA or XPU Triton kernels required")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "Triton kernels need a supported accelerator"
+)
 def test_returned_hidden_states_leave_caller_and_shared_grads_alone(monkeypatch):
     # Under UNSLOTH_RETURN_HIDDEN_STATES the final norm's output reaches the caller as .logits; a
     # caller grad_outputs or a second branch reading the same grad (h + x) must stay intact.

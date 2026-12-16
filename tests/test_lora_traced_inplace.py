@@ -8,12 +8,12 @@ neither copies the accumulator nor the saved activations. Both must match eager.
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 
-if not has_real_cuda_or_xpu():
-    pytest.skip("needs a CUDA or XPU GPU", allow_module_level = True)
+if not has_real_unsloth_accelerator():
+    pytest.skip("needs a supported accelerator", allow_module_level = True)
 pytest.importorskip("triton")
 
 from unsloth.kernels import utils

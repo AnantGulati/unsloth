@@ -15,7 +15,8 @@ import torch
 from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_cuda,
+    has_real_xpu,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 from unsloth.models import vision
@@ -314,7 +315,7 @@ def test_probe_failure_keeps_static(fake_cuda, monkeypatch):
 def _tiny_generate(monkeypatch, free_bytes):
     """Real generate through unsloth_base_fast_generate on a random tiny Llama, with the
     device reporting `free_bytes` free. Returns the cache class generate ended with."""
-    if not has_real_cuda_or_xpu():
+    if not (has_real_cuda() or has_real_xpu()):
         pytest.skip(reason = "the guard only measures CUDA or XPU devices")
     device = accelerator_device_type()
     backend = accelerator_module()

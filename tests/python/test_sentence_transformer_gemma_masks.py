@@ -6,15 +6,15 @@ import inspect
 import pytest
 import torch
 
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 DEVICE = accelerator_device_type()
 
 
 @pytest.mark.parametrize("loader_backend", ["sdpa", "flash_attention_2"])
 def test_patched_gemma_loader_preserves_sequence_isolation(tmp_path, loader_backend):
-    if not has_real_cuda_or_xpu():
-        pytest.skip("real Gemma loader requires CUDA or XPU")
+    if not has_real_unsloth_accelerator():
+        pytest.skip("real Gemma loader requires a supported accelerator")
     pytest.importorskip("sentence_transformers")
     from transformers.utils import is_flash_attn_2_available
 

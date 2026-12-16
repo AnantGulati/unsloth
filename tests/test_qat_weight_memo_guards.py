@@ -16,7 +16,7 @@ import torch
 from real_accelerator import (  # tests/_shared, on sys.path via tests/conftest.py
     accelerator_device_type,
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )
 
 pytest.importorskip("torchao.quantization.qat")
@@ -120,8 +120,8 @@ def test_dynamic_scheme_still_cached():
 
 
 @pytest.mark.skipif(
-    not has_real_cuda_or_xpu() or not getattr(torch, DEVICE).is_available(),
-    reason = "needs CUDA or XPU streams",
+    not has_real_unsloth_accelerator() or not getattr(torch, DEVICE).is_available(),
+    reason = "needs a supported accelerator streams",
 )
 def test_cached_weight_not_served_to_another_stream(monkeypatch):
     acc = accelerator_module()

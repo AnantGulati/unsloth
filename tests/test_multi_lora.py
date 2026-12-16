@@ -16,7 +16,11 @@ import pytest
 import torch
 import unsloth  # noqa: F401
 
-from real_accelerator import accelerator_device_type, accelerator_module, has_real_cuda_or_xpu
+from real_accelerator import (
+    accelerator_device_type,
+    accelerator_module,
+    has_real_unsloth_accelerator,
+)
 from unsloth.kernels import multi_lora as ml
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
@@ -425,7 +429,7 @@ def test_chunked_per_adapter_loss_handles_one_token_rows():
     assert torch.equal(logits.grad, torch.zeros_like(logits))
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU GPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 @pytest.mark.parametrize("dtype", [torch.float32, torch.bfloat16, torch.float16])
 @pytest.mark.parametrize("V", [7, 70000])
 def test_gpu_per_adapter_loss_matches_the_dense_loss(dtype, V):
@@ -581,7 +585,7 @@ def test_triton_kernels_match_fp64_in_the_interpreter(tmp_path, negative_control
         assert proc.returncode == 0 and "KERNELS OK" in proc.stdout, proc.stdout + proc.stderr
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU GPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 @pytest.mark.parametrize("dtype", [torch.float32, torch.float16, torch.bfloat16])
 @pytest.mark.parametrize(
     "shape", [(3, 37, 48, 40, 8), (4, 1000, 512, 768, 16), (2, 257, 4096, 1024, 64)]
@@ -857,7 +861,7 @@ def test_ddp_two_ranks_train_each_adapter_on_its_global_mean(tmp_path):
     )
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU GPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 @pytest.mark.parametrize("triton_kernels", [True, False])
 def test_compiles_fullgraph_without_recompiling_per_batch(triton_kernels):
     from torch._dynamo.utils import counters

@@ -7,13 +7,14 @@ from __future__ import annotations
 import importlib
 
 import pytest
-from real_accelerator import accelerator_device_type, has_real_cuda, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_cuda, has_real_unsloth_accelerator
 import torch
 
 pytestmark = [
     pytest.mark.slow,
     pytest.mark.skipif(
-        not has_real_cuda_or_xpu(), reason = "fast inference needs a CUDA or XPU device"
+        not has_real_unsloth_accelerator(),
+        reason = "fast inference needs a supported accelerator",
     ),
 ]
 

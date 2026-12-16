@@ -9,7 +9,7 @@ import ast
 from pathlib import Path
 
 import pytest
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 torch = pytest.importorskip("torch")
 
@@ -46,7 +46,10 @@ TINY = "trl-internal-testing/tiny-Qwen3ForCausalLM"
 DEVICE = accelerator_device_type()
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "Unsloth fast forward needs CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "Unsloth fast forward needs a supported accelerator",
+)
 def test_left_padded_label_less_training_forward_matches_unpadded():
     from unsloth import FastLanguageModel
 
@@ -122,7 +125,10 @@ def _lora_model(dtype):
     return model
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "Unsloth fast forward needs CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "Unsloth fast forward needs a supported accelerator",
+)
 @pytest.mark.parametrize("padding", ["left", "interior"])
 # 13: the compiled masked SDPA backward faulted on torch < 2.15 without the aligned call.
 @pytest.mark.parametrize("length", [13, 16])
@@ -196,7 +202,10 @@ def test_pad_queries_attend_only_themselves(additive):
     assert not (allowed & ~torch.ones(5, 5, dtype = torch.bool).tril()).any()
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "Unsloth fast forward needs CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "Unsloth fast forward needs a supported accelerator",
+)
 def test_left_padded_pad_query_prediction_does_not_see_later_tokens():
     # DataCollatorForSeq2Seq with left padding keeps the first real label, so the last pad query predicts it:
     # that query must stay causal (it was unmasked to every key, so the target was visible).

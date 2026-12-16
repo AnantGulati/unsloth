@@ -6,11 +6,13 @@
 import pytest
 
 import unsloth  # noqa: F401  (must precede transformers)
-from real_accelerator import has_real_cuda_or_xpu
+from real_accelerator import has_real_unsloth_accelerator
 
 torch = pytest.importorskip("torch")
 
-pytestmark = pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU GPU")
+pytestmark = pytest.mark.skipif(
+    not has_real_unsloth_accelerator(), reason = "needs a supported accelerator"
+)
 
 
 @pytest.fixture(

@@ -18,7 +18,7 @@ torch = pytest.importorskip("torch")
 safetensors_torch = pytest.importorskip("safetensors.torch")
 
 from core.inference import video_minimax_h3_pdd as pdd  # noqa: E402
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu  # noqa: E402
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator  # noqa: E402
 
 HEADS = 32
 VIDEO_DIM = 96
@@ -628,8 +628,8 @@ DEVICE = accelerator_device_type()
 
 
 def _gpu():
-    if not has_real_cuda_or_xpu():
-        pytest.skip("needs CUDA or XPU")
+    if not has_real_unsloth_accelerator():
+        pytest.skip("needs a supported accelerator")
 
 
 def test_the_bank_compiles_with_inductor_on_cuda_and_tracks_every_step():

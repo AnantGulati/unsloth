@@ -14,7 +14,7 @@ from unittest import mock
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 
@@ -136,7 +136,7 @@ def test_prepare_4d_causal_attention_mask_for_sdpa_matches_transformers(
         assert torch.equal(actual, expected)
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 @pytest.mark.parametrize(
     "attention_mask,past_length",
     [

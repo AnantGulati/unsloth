@@ -20,7 +20,7 @@ except ImportError:
 import core.inference.diffusion_prequant as pq
 import core.inference.prequant_safetensors as ps
 from core.inference.diffusion_families import DiffusionFamily
-from real_accelerator import accelerator_device_type, has_real_cuda, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_cuda, has_real_unsloth_accelerator
 
 
 def _family(**overrides) -> DiffusionFamily:
@@ -332,7 +332,7 @@ def test_quantized_round_trip_is_exact(tmp_path, scheme):
     import torch
 
     # int8 keeps the CUDA gate: unverified on XPU (torchao 0.17 cannot write int8 to safetensors).
-    if not (has_real_cuda() if scheme == "int8" else has_real_cuda_or_xpu()):
+    if not (has_real_cuda() if scheme == "int8" else has_real_unsloth_accelerator()):
         pytest.skip("fp8 / int8 quantization needs CUDA")
     from torchao.quantization import quantize_
 

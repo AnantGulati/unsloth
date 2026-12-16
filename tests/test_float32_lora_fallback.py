@@ -11,7 +11,7 @@ import pytest
 import torch
 import unsloth  # noqa: F401
 
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 from unsloth.models.llama import _base_weight_dtype, _fused_lora_skip_reason
 
 DEVICE = accelerator_device_type()
@@ -40,7 +40,7 @@ def test_float32_base_is_not_a_skip_reason():
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a real CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a real supported accelerator")
 def test_fp32_nf4_dequant_matches_bitsandbytes():
     import bitsandbytes as bnb
     from unsloth.kernels.utils import fast_dequantize
@@ -53,7 +53,7 @@ def test_fp32_nf4_dequant_matches_bitsandbytes():
 
 
 @pytest.mark.gpu
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a real CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a real supported accelerator")
 def test_fp32_nf4_single_token_decode():
     import bitsandbytes as bnb
     from unsloth.kernels.utils import fast_linear_forward

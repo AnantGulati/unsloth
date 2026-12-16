@@ -7,7 +7,7 @@ import types
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )
 import torch
 
@@ -51,7 +51,7 @@ def test_multi_token_criteria_builds_and_runs_on_cpu():
 
 
 # Not cuda.is_available() (spoofed True) nor has_real_accelerator() (true on MPS / NPU hosts).
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a real CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a real supported accelerator")
 def test_stop_token_follows_the_input_device():
     criteria = create_stopping_criteria(_FakeTokenizer(eos_token_id = 2))
 

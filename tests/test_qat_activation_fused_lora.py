@@ -11,12 +11,14 @@ import unsloth  # noqa: F401
 
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 
 pytestmark = [
     pytest.mark.gpu,
-    pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a real CUDA or XPU device"),
+    pytest.mark.skipif(
+        not has_real_unsloth_accelerator(), reason = "needs a real supported accelerator"
+    ),
 ]
 
 DEVICE = accelerator_device_type()

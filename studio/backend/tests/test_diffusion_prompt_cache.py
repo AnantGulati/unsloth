@@ -14,7 +14,7 @@ torch = pytest.importorskip("torch")
 
 from core.inference import diffusion_cond_cache as cond_cache
 from core.inference import diffusion_prompt_cache as prompt_cache
-from real_accelerator import accelerator_device_type, has_real_cuda_or_xpu
+from real_accelerator import accelerator_device_type, has_real_unsloth_accelerator
 
 from .test_diffusion_backend import fake_runtime  # noqa: E402,F401
 
@@ -400,7 +400,7 @@ def test_h3_vision_fingerprint_covers_bfloat16_bytes():
     )
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs CUDA or XPU")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_cuda_hit_lands_on_the_source_device():
     dev = accelerator_device_type()
 

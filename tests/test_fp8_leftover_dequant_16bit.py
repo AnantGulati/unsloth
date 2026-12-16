@@ -220,7 +220,7 @@ def test_scale_grid_that_does_not_tile_is_refused():
 
 
 # has_real_cuda(): another test spoofs torch.cuda.is_available() process-wide.
-@pytest.mark.skipif(not has_real_accelerator(), reason = "needs CUDA or XPU")
+@pytest.mark.skipif(not has_real_accelerator(), reason = "needs a supported accelerator")
 def test_out_of_memory_on_the_device_is_finished_through_the_cpu(monkeypatch):
     from unsloth.models import loader_utils
 

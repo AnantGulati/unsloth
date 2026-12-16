@@ -20,7 +20,7 @@ import types
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 
@@ -173,7 +173,7 @@ def test_a_module_without_modules_to_save_is_untouched():
     assert plain.to_calls == []
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "needs a CUDA or XPU device")
+@pytest.mark.skipif(not has_real_unsloth_accelerator(), reason = "needs a supported accelerator")
 def test_on_real_hardware_a_module_on_the_current_card_is_unchanged():
     device = accelerator_device_type()
 

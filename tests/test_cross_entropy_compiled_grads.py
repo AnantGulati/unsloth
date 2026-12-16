@@ -6,11 +6,11 @@
 import pytest
 from real_accelerator import (
     accelerator_device_type,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )  # tests/_shared, on sys.path via tests/conftest.py
 import torch
 
-if not has_real_cuda_or_xpu() or torch.version.hip is not None:
+if not has_real_unsloth_accelerator() or torch.version.hip is not None:
     pytest.skip(
         "Triton cross entropy kernels under torch.compile need an NVIDIA CUDA or Intel XPU device",
         allow_module_level = True,

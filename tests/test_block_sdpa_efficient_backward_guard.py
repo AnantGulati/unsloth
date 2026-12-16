@@ -13,7 +13,7 @@ import pytest
 from real_accelerator import (
     accelerator_device_type,
     accelerator_module,
-    has_real_cuda_or_xpu,
+    has_real_unsloth_accelerator,
 )
 
 torch = pytest.importorskip("torch")
@@ -133,7 +133,10 @@ def test_align_guard_env_keeps_every_guard(monkeypatch, stock_lowering):
     assert stock_lowering.sdpa_constraint is stock
 
 
-@pytest.mark.skipif(not has_real_cuda_or_xpu(), reason = "compiled block needs CUDA or XPU")
+@pytest.mark.skipif(
+    not has_real_unsloth_accelerator(),
+    reason = "compiled block needs a supported accelerator",
+)
 def test_padded_batches_train_in_a_compiled_block(monkeypatch, stock_lowering):
     """Right-padded batches at every length 9 to 17 through a compiled layer with masked memory-efficient
     SDPA: no fault, the loss and gradients match the stock layer, and no `% 8` recompile."""
